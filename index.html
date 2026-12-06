@@ -2184,11 +2184,18 @@ function ytWatchUrl(id){ return 'https://www.youtube.com/watch?v=' + id; }
 function ytEmbedUrl(id){ return 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&enablejsapi=1'; }
 function ytMetaById(id){ return YT[id] || null; }
 
-var ytLoaded = '', ytTimer = 0, ytFrameOk = false;
+var ytLoaded = '', ytTimer = 0, ytFrameOk = false, ytHandshake = 0;
 
 function showYtFallback(on){
   var el = $('#ytFallback');
   if(el) el.hidden = !on;
+}
+
+/* 유튜브 플레이어는 부모가 listening을 보내야 onReady를 돌려준다 */
+function ytPing(){
+  var f = $('#ytFrame');
+  if(!f || !ytLoaded || ytFrameOk) return;
+  try{ f.contentWindow.postMessage('{"event":"listening","id":"ytFrame","channel":"widget"}', '*'); }catch(err){}
 }
 
 function syncYt(force){
@@ -2215,9 +2222,16 @@ function syncYt(force){
   showYtFallback(false);
   frame.src = ytEmbedUrl(id);
   clearTimeout(ytTimer);
+  clearInterval(ytHandshake);
+  ytHandshake = setInterval(ytPing, 700);
+  setTimeout(ytPing, 250);
   ytTimer = setTimeout(function(){
-    if(S.demoMode==='yt' && ytLoaded===id && !ytFrameOk) showYtFallback(true);
-  }, 2800);
+    if(S.demoMode==='yt' && ytLoaded===id && !ytFrameOk){
+      showYtFallback(true);
+      clearInterval(ytHandshake);
+      ytHandshake = 0;
+    }
+  }, 3500);
 }
 
 /* 재생기가 실제로 준비됐는지는 유튜브 플레이어가 보내는 onReady로 확인한다.
@@ -2228,6 +2242,8 @@ function onYtMessage(ev){
   var data = ev && ev.data;
   if(typeof data === 'string' && data.indexOf('onReady') >= 0){
     ytFrameOk = true;
+    clearInterval(ytHandshake);
+    ytHandshake = 0;
     showYtFallback(false);
   }
 }
@@ -2235,7 +2251,9 @@ function onYtMessage(ev){
 function stopYt(){
   var frame = $('#ytFrame');
   clearTimeout(ytTimer);
+  clearInterval(ytHandshake);
   ytTimer = 0;
+  ytHandshake = 0;
   ytFrameOk = false;
   showYtFallback(false);
   if(frame && ytLoaded){ try{ frame.src = 'about:blank'; }catch(err){} }
