@@ -1510,6 +1510,8 @@ function renderHome(){
 
 function renderTrain(){
   var e = eff();
+  // 동작이 바뀌면 시범도 그 동작으로 바꾼다(건너뛰기·휴식 후 전환 포함)
+  if(S.demoFor !== e.demo){ S.demoFor = e.demo; buildDemo(e.demo); }
   $('#dayChip').textContent = 'DAY ' + S.day;
   $('#exNo').textContent = e.no;
   $('#exTotal').textContent = routine().items.length;
