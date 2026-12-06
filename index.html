@@ -265,9 +265,10 @@ h1{font-size:clamp(32px,9vw,46px);line-height:.98;letter-spacing:-.045em;font-we
 .stage-body.view-demo{aspect-ratio:3/2;min-height:210px}
 .stage-body.view-cam{aspect-ratio:4/5;min-height:300px}
 .stage-body.view-split{
-  display:grid;grid-template-rows:minmax(84px,34%) var(--gate-h) minmax(0,1fr);
+  display:grid;grid-template-rows:minmax(96px,38%) var(--gate-h) minmax(0,1fr);
   height:min(45vh,382px);min-height:300px;
 }
+.stage-body.view-split.yt-on{grid-template-rows:minmax(150px,54%) var(--gate-h) minmax(0,1fr)}
 .stage-body.view-pip{aspect-ratio:4/5;min-height:320px}
 .stage-body.view-cam .demo-pane,.stage-body.view-demo .cam-pane{display:none}
 .stage-body.view-cam .gate-bar,.stage-body.view-demo .gate-bar{display:none}
@@ -282,10 +283,28 @@ h1{font-size:clamp(32px,9vw,46px);line-height:.98;letter-spacing:-.045em;font-we
   box-shadow:0 8px 22px -12px rgba(0,0,0,.6);
 }
 .stage-body.view-pip .demo-foot{display:none}
+.stage-body.view-pip .demo-bar{display:none}
 .stage-body.view-pip .gate-bar{position:absolute;left:8px;right:8px;top:8px;z-index:4;border-radius:10px}
 
-.demo-pane{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6px 8px 0;overflow:hidden}
-.demo-host{flex:1;min-height:0;position:relative;overflow:hidden}
+.demo-pane{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0;overflow:hidden}
+.demo-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px 2px;min-width:0}
+.demo-tabs{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:2px;gap:2px}
+.demo-tabs button{font:700 9.5px/1 var(--num);letter-spacing:.04em;padding:4px 8px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer;-webkit-appearance:none;appearance:none}
+.demo-tabs button.on{background:var(--accent);color:#fff}
+.yt-open{display:inline-flex;align-items:center;gap:3px;flex:0 1 auto;min-width:0;font-size:10px;font-weight:800;color:var(--accent);text-decoration:none;padding:4px 7px;border:1px solid var(--line);border-radius:999px;background:var(--surface);white-space:nowrap;overflow:hidden}
+.yt-open[hidden]{display:none}
+.yt-open svg{width:11px;height:11px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.demo-stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.demo-host{position:absolute;inset:0;overflow:hidden}
+.demo-host[hidden]{display:none}
+.demo-yt{position:absolute;inset:0;background:#000}
+.demo-yt[hidden]{display:none}
+.demo-yt iframe{width:100%;height:100%;border:0;display:block}
+.yt-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:12px;background:#141819;color:#cfd6d1}
+.yt-fallback[hidden]{display:none}
+.yt-fallback p{margin:0;font-size:11.5px;line-height:1.4;color:var(--ink-2)}
+.yt-fallback-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;text-decoration:none;border:0}
+.yt-fallback span{font-size:10.5px;color:var(--muted)}
 .demo-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .demo-svg .figure line{stroke:var(--figure);stroke-linecap:round}
 .demo-svg .figure line[data-t="torso"]{stroke-width:10.5}
@@ -539,7 +558,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .train-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);gap:22px;align-items:start}
   .train-grid .right{position:sticky;top:calc(68px + env(safe-area-inset-top))}
   .stage-body.view-demo{aspect-ratio:16/11}
-  .stage-body.view-split{height:min(64vh,600px);grid-template-rows:minmax(120px,40%) var(--gate-h) minmax(0,1fr)}
+  .stage-body.view-split{height:min(64vh,600px);grid-template-rows:minmax(130px,40%) var(--gate-h) minmax(0,1fr)}
+  .stage-body.view-split.yt-on{grid-template-rows:minmax(180px,54%) var(--gate-h) minmax(0,1fr)}
   .counter{margin-top:0;min-height:100%}
   .live{grid-template-columns:150px 1fr;gap:18px}
   .ring-wrap,.ring{width:150px;height:150px}
@@ -648,7 +668,26 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           </div>
           <div class="stage-body view-split" id="stageBody">
             <div class="demo-pane" id="demoPane">
-              <div class="demo-host" id="demoSvg"></div>
+              <div class="demo-bar">
+                <div class="demo-tabs" id="demoTabs" role="group" aria-label="시범 보기">
+                  <button type="button" data-demo="svg" class="on" aria-pressed="true">SVG 시범</button>
+                  <button type="button" data-demo="yt" aria-pressed="false">유튜브 영상</button>
+                </div>
+                <a class="yt-open" id="ytOpen" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>유튜브에서 열기
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                </a>
+              </div>
+              <div class="demo-stage">
+                <div class="demo-host" id="demoSvg"></div>
+                <div class="demo-yt" id="demoYt" hidden>
+                  <iframe id="ytFrame" title="운동 시범 영상" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                  <div class="yt-fallback" id="ytFallback" hidden>
+                    <p>이 화면에서는 유튜브 재생기가 열리지 않아요.</p>
+                    <a class="yt-fallback-btn" id="ytFallbackOpen" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">유튜브에서 열기</a>
+                    <span>새 창에서 열린 영상을 보며 따라 하세요</span>
+                  </div>
+                </div>
+              </div>
               <div class="demo-foot">
                 <span class="phase-chip" id="demoPhase">준비</span>
                 <span class="demo-tip" id="demoTip">엉덩이를 높이고 팔꿈치를 굽혀 머리를 바닥 쪽으로 내렸다가 밀어 올려요.</span>
@@ -878,49 +917,49 @@ var ROUTINES = [
     lede:'파이크·레터럴·Y-T-W로 어깨 프레임을 넓히는 날. 카메라가 자세를 보고 정확히 해낸 반복만 셉니다.',
     items:[
       {
-        id:'A.warm', short:'워밍업', name:'워밍업', en:'WARM-UP', kind:'timed', sec:180, rest:15, gate:'timed', demo:'warmA',
+        id:'A.warm', short:'워밍업', name:'워밍업', en:'WARM-UP', kind:'timed', sec:180, rest:15, gate:'timed', demo:'warmA', yt:'3ldm8bDQe9o',
         cam:'정면', camHow:'정면에서 상체가 다 보이게', camNote:'3분 가볍게',
         cues:['팔 돌리기 앞 10회 · 뒤 10회','어깨 으쓱-내리기 10회','벽 가슴 스트레칭 좌우 20초'],
         tip:'어깨가 돌아가고 몸이 따뜻해지면 다음 동작으로 넘어가요.'
       },
       {
-        id:'A.pike', short:'파이크', name:'파이크 푸쉬업', en:'PIKE PUSH-UP', kind:'rep', sets:4, reps:8, repsMax:12, rest:90, gate:'pike', demo:'pike',
+        id:'A.pike', short:'파이크', name:'파이크 푸쉬업', en:'PIKE PUSH-UP', kind:'rep', sets:4, reps:8, repsMax:12, rest:90, gate:'pike', demo:'pike', yt:'18mNeuH4D1k',
         cam:'측면', camHow:'측면에서 전신이 보이게', camNote:'폰을 세워 두세요',
         tip:'엉덩이를 높이고 팔꿈치를 굽혀 머리를 바닥 쪽으로 내렸다가 밀어 올려요.',
         how:'양손을 바닥에 짚고 엉덩이를 천장으로. 머리가 손 사이로 내려갔다 올라오면 1회.'
       },
       {
-        id:'A.wall', short:'월앵글', name:'월 앵글스', en:'WALL ANGLES', kind:'rep', sets:3, reps:10, repsMax:12, rest:60, gate:'wallslide', demo:'wallslide',
+        id:'A.wall', short:'월앵글', name:'월 앵글스', en:'WALL ANGLES', kind:'rep', sets:3, reps:10, repsMax:12, rest:60, gate:'wallslide', demo:'wallslide', yt:'7WtoLkVm73k',
         cam:'정면', camHow:'정면 또는 살짝 옆에서 팔 전체가 보이게', camNote:'벽에 등을 대고',
         tip:'벽에 등을 대고 팔꿈치·손등을 붙인 채 위아래로 천천히 미끄러뜨려요.',
-        alt:[{ name:'바닥 Y-T-W 레이즈', en:'FLOOR Y-T-W RAISE', gate:'ytw', demo:'ytw', kind:'rep', reps:10, repsMax:12,
+        alt:[{ name:'바닥 Y-T-W 레이즈', en:'FLOOR Y-T-W RAISE', gate:'ytw', demo:'ytw', kind:'rep', reps:10, repsMax:12, yt:'TMnRKdNOrrA',
                cam:'비스듬한 측면', camHow:'비스듬한 측면에서 엎드린 상체가 보이게', camNote:'낮게 눕혀 두세요',
                tip:'엎드려 팔을 Y자로 뻗었다가 팔꿈치를 접어 W자로 당겨요.' }]
       },
       {
-        id:'A.lat', short:'레터럴', name:'사이드 레터럴 레이즈', en:'LATERAL RAISE', kind:'rep', sets:3, perSide:true, reps:12, repsMax:15, rest:60, gate:'lateral', demo:'lateral',
+        id:'A.lat', short:'레터럴', name:'사이드 레터럴 레이즈', en:'LATERAL RAISE', kind:'rep', sets:3, perSide:true, reps:12, repsMax:15, rest:60, gate:'lateral', demo:'lateral', yt:'YdhHnZxcpgY',
         cam:'정면', camHow:'정면에서 양팔이 다 보이게', camNote:'3kg 아령 한 손씩',
         tip:'3kg 아령을 한 손에 들고 팔꿈치를 살짝 굽힌 채 어깨 높이까지 들고, 3초 천천히 내려요.',
         note:'좌우 세트 수를 같게'
       },
       {
-        id:'A.ytw', short:'Y-T-W', name:'바닥 Y-T-W 레이즈', en:'FLOOR Y-T-W', kind:'rep', sets:3, reps:8, repsMax:12, rest:60, gate:'ytw', demo:'ytw',
+        id:'A.ytw', short:'Y-T-W', name:'바닥 Y-T-W 레이즈', en:'FLOOR Y-T-W', kind:'rep', sets:3, reps:8, repsMax:12, rest:60, gate:'ytw', demo:'ytw', yt:'TMnRKdNOrrA',
         cam:'비스듬한 측면', camHow:'비스듬한 측면에서 엎드린 상체가 보이게', camNote:'낮게 눕혀 두세요',
         tip:'엎드려 팔을 Y자로 뻗었다가 팔꿈치를 접어 W자로 당기고 천천히 다시 펴요.',
-        alt:[{ name:'인버티드 로우', en:'INVERTED ROW', gate:'manual', demo:'ytw', kind:'rep', reps:8, repsMax:12,
+        alt:[{ name:'인버티드 로우', en:'INVERTED ROW', gate:'manual', demo:'ytw', kind:'rep', reps:8, repsMax:12, yt:'hXTc1mDnZCw',
                cam:'측면', camHow:'고정된 바에 매달려 가슴을 당겨요', camNote:'카운트는 수동으로',
                tip:'고정된 바에 매달려 가슴을 바 쪽으로 당겼다가 천천히 내려요. 카메라 판정 없이 수동으로 세요.' }]
       },
       {
-        id:'A.snow', short:'스노우', name:'리버스 스노우 엔젤', en:'REVERSE SNOW ANGEL', kind:'rep', sets:3, reps:12, repsMax:15, rest:60, gate:'snow', demo:'snow',
+        id:'A.snow', short:'스노우', name:'리버스 스노우 엔젤', en:'REVERSE SNOW ANGEL', kind:'rep', sets:3, reps:12, repsMax:15, rest:60, gate:'snow', demo:'snow', yt:'IOz1KiBFnI8',
         cam:'비스듬한 측면', camHow:'비스듬한 측면 · 엎드린 자세', camNote:'낮게 눕혀 두세요',
         tip:'엎드려 팔을 넓게 움직여 머리 위와 엉덩이 쪽을 오가요.',
-        alt:[{ name:'바닥 W-홀드', en:'FLOOR W-HOLD', gate:'wHold', demo:'wHold', kind:'hold', sec:12, secMax:15,
+        alt:[{ name:'바닥 W-홀드', en:'FLOOR W-HOLD', gate:'wHold', demo:'wHold', kind:'hold', sec:12, secMax:15, yt:'aYNq_GwuJtI',
                cam:'비스듬한 측면', camHow:'비스듬한 측면 · 엎드린 자세', camNote:'낮게 눕혀 두세요',
                tip:'엎드려 팔꿈치를 접어 W자를 만들고, 어깨뼈를 모은 채 그대로 버텨요.' }]
       },
       {
-        id:'A.cool', short:'마무리', name:'마무리 · 자세 교정', en:'COOL-DOWN', kind:'timed', sec:300, rest:0, gate:'timed', demo:'posture',
+        id:'A.cool', short:'마무리', name:'마무리 · 자세 교정', en:'COOL-DOWN', kind:'timed', sec:300, rest:0, gate:'timed', demo:'posture', yt:'7DWlRQ6SrRU',
         cam:'정면', camHow:'정면에서 팔이 다 보이게', camNote:'벽에 등을 대고',
         cues:['벽에 등 대고 팔 올리기 10회 × 2','가슴 펴기 스트레칭 좌우 30초','어깨 힘 빼고 호흡 정리'],
         tip:'벽에 등을 대고 팔을 올렸다 내리며 말린 어깨를 펴요.'
@@ -932,38 +971,38 @@ var ROUTINES = [
     lede:'플랭크·사이드 플랭크·할로우로 몸통을 잡는 날. 자세가 무너지면 타이머가 멈춥니다.',
     items:[
       {
-        id:'B.warm', short:'고양이', name:'워밍업 · 고양이-소', en:'CAT-COW', kind:'timed', sec:120, rest:15, gate:'timed', demo:'catcow',
+        id:'B.warm', short:'고양이', name:'워밍업 · 고양이-소', en:'CAT-COW', kind:'timed', sec:120, rest:15, gate:'timed', demo:'catcow', yt:'gdwEhnQnBgM',
         cam:'측면', camHow:'측면에서 등 전체가 보이게', camNote:'2분 천천히',
         cues:['고양이-소 10회','숨을 내쉴 때 등이 둥글게, 들이쉴 때 허리를 펴요'],
         tip:'척추를 하나씩 움직이며 허리를 깨워요.'
       },
       {
-        id:'B.plank', short:'플랭크', name:'플랭크', en:'PLANK', kind:'hold', sets:3, sec:20, secMax:40, rest:45, gate:'plank', demo:'plank',
+        id:'B.plank', short:'플랭크', name:'플랭크', en:'PLANK', kind:'hold', sets:3, sec:20, secMax:40, rest:45, gate:'plank', demo:'plank', yt:'Zq8nRY9P_cM',
         cam:'측면', camHow:'측면에서 어깨·엉덩이·발목이 다 보이게', camNote:'폰을 낮게 두세요',
         tip:'팔꿈치를 어깨 아래에 두고 머리부터 발끝까지 일직선. 자세가 맞을 때만 타이머가 흘러요.'
       },
       {
-        id:'B.side', short:'사이드', name:'사이드 플랭크', en:'SIDE PLANK', kind:'hold', sets:2, perSide:true, sec:15, secMax:25, rest:45, gate:'sideplank', demo:'sideplank',
+        id:'B.side', short:'사이드', name:'사이드 플랭크', en:'SIDE PLANK', kind:'hold', sets:2, perSide:true, sec:15, secMax:25, rest:45, gate:'sideplank', demo:'sideplank', yt:'Xw-EVvqi15k',
         cam:'정면', camHow:'정면에서 몸통이 일직선으로 보이게', camNote:'팔꿈치를 어깨 아래에',
         tip:'옆으로 누워 팔꿈치를 어깨 아래에 두고 엉덩이를 들어 몸을 일직선으로 만들어요.'
       },
       {
-        id:'B.leg', short:'레그레이즈', name:'무릎 굽힌 레그 레이즈', en:'BENT-KNEE LEG RAISE', kind:'rep', sets:3, reps:10, repsMax:12, rest:45, gate:'legraise', demo:'legraise',
+        id:'B.leg', short:'레그레이즈', name:'무릎 굽힌 레그 레이즈', en:'BENT-KNEE LEG RAISE', kind:'rep', sets:3, reps:10, repsMax:12, rest:45, gate:'legraise', demo:'legraise', yt:'l4kQd9eWclE',
         cam:'측면', camHow:'측면에서 누운 몸 전체가 보이게', camNote:'무릎은 90° 유지',
         tip:'누워 무릎을 굽힌 채 다리를 내렸다가 배 쪽으로 당겨요. 허리가 과하게 뜨지 않는 범위에서.'
       },
       {
-        id:'B.hollow', short:'할로우', name:'할로우 바디 홀드', en:'HOLLOW BODY HOLD', kind:'hold', sets:2, sec:15, secMax:20, rest:45, gate:'hollow', demo:'hollow',
+        id:'B.hollow', short:'할로우', name:'할로우 바디 홀드', en:'HOLLOW BODY HOLD', kind:'hold', sets:2, sec:15, secMax:20, rest:45, gate:'hollow', demo:'hollow', yt:'3ZQpj0uyj4k',
         cam:'측면', camHow:'측면에서 몸 전체가 보이게', camNote:'허리는 바닥에',
         tip:'허리를 바닥에 붙이고 어깨와 다리를 살짝 들어 바나나 모양으로 버텨요.'
       },
       {
-        id:'B.carry', short:'캐리', name:'슈트케이스 캐리', en:'SUITCASE CARRY', kind:'hold', sets:2, perSide:true, sec:20, secMax:30, rest:45, gate:'carry', demo:'carry',
+        id:'B.carry', short:'캐리', name:'슈트케이스 캐리', en:'SUITCASE CARRY', kind:'hold', sets:2, perSide:true, sec:20, secMax:30, rest:45, gate:'carry', demo:'carry', yt:'F-pgCcRHwlU',
         cam:'정면', camHow:'정면에서 어깨와 아령이 다 보이게', camNote:'3kg 아령 한 손',
         tip:'3kg 아령을 한 손에 들고 허리를 세운 채 걸어요. 몸이 한쪽으로 기울지 않게.'
       },
       {
-        id:'B.cool', short:'마무리', name:'마무리 · 자세 교정', en:'COOL-DOWN', kind:'timed', sec:300, rest:0, gate:'timed', demo:'posture',
+        id:'B.cool', short:'마무리', name:'마무리 · 자세 교정', en:'COOL-DOWN', kind:'timed', sec:300, rest:0, gate:'timed', demo:'posture', yt:'7DWlRQ6SrRU',
         cam:'정면', camHow:'정면에서 팔이 다 보이게', camNote:'벽에 등을 대고',
         cues:['벽에 등 대고 팔 올리기 10회 × 2','가슴 펴기 스트레칭 좌우 30초','어깨 힘 빼고 호흡 정리'],
         tip:'오늘 당긴 몸통을 풀고 말린 어깨를 펴요.'
@@ -975,13 +1014,13 @@ var ROUTINES = [
     lede:'쉬는 날 5분 자세 교정. 어깨는 쉬게 하고 말린 자세만 펴요.',
     items:[
       {
-        id:'R.stretch', short:'가슴', name:'가슴 펴기 스트레칭', en:'CHEST OPENER', kind:'timed', sec:150, rest:15, gate:'timed', demo:'stretch',
+        id:'R.stretch', short:'가슴', name:'가슴 펴기 스트레칭', en:'CHEST OPENER', kind:'timed', sec:150, rest:15, gate:'timed', demo:'stretch', yt:'HrO5ye3hD6c',
         cam:'정면', camHow:'정면에서 상체가 보이게', camNote:'가볍게',
         cues:['문틀 잡고 가슴 펴기 좌우 30초','어깨 뒤쪽 스트레칭 30초','천천히 호흡'],
         tip:'가슴 앞쪽이 시원하게 늘어나면 충분해요. 통증이 있으면 멈춰요.'
       },
       {
-        id:'R.wall', short:'벽팔', name:'벽에 등 대고 팔 올리기', en:'WALL SLIDE', kind:'timed', sec:150, rest:0, gate:'timed', demo:'posture',
+        id:'R.wall', short:'벽팔', name:'벽에 등 대고 팔 올리기', en:'WALL SLIDE', kind:'timed', sec:150, rest:0, gate:'timed', demo:'posture', yt:'7DWlRQ6SrRU',
         cam:'정면', camHow:'정면에서 팔이 다 보이게', camNote:'벽에 등을 대고',
         cues:['팔 올리기 10회 × 2','어깨뼈를 벽에 붙인 채로','천천히 호흡'],
         tip:'등과 팔이 벽에서 떨어지지 않게 천천히 올려요.'
@@ -999,6 +1038,26 @@ ROUTINES.forEach(function(r){
   });
 });
 
+/* 유튜브 시범 영상 (2026-12-06 oEmbed로 제목·채널 확인) */
+var YT = {
+  '3ldm8bDQe9o':{ title:'6-Minute Pre-Workout Stretching Routine with JAON! [ENG SUB]', author:'Minhee Kim' },
+  '18mNeuH4D1k':{ title:'How To Pike Push-Up For Beginners', author:'FitnessFAQs' },
+  '7WtoLkVm73k':{ title:'전거근 운동 월슬라이드 하나로 종결합니다', author:'물리트니스-김선생' },
+  'TMnRKdNOrrA':{ title:'Shoulder Mobility | Prone YTW', author:'Cali Hoss' },
+  'YdhHnZxcpgY':{ title:'사이드 레터럴 레이즈 자세 완벽정리', author:'핏블리 FITVELY' },
+  'hXTc1mDnZCw':{ title:'Inverted Row Guide | Form Tips, Muscles Worked, and Mistakes', author:'BarBend' },
+  'IOz1KiBFnI8':{ title:'How to do Reverse Snow Angels | Pro Exercise', author:'Pro Gym Workout' },
+  'aYNq_GwuJtI':{ title:'Isometric Y-T-W For Posterior Shoulder Activation', author:'HNL Movement' },
+  '7DWlRQ6SrRU':{ title:'Wall Angel Exercise', author:'Elite Performance Institute' },
+  'gdwEhnQnBgM':{ title:'고양이 동작 스트레칭 - 허리통증 완화', author:'콕선생님' },
+  'Zq8nRY9P_cM':{ title:'플랭크의 정석. 가장 "완벽한 플랭크" 정자세 배우기 교본', author:'바벨라토르' },
+  'Xw-EVvqi15k':{ title:'사이드플랭크 제대로 하는 법', author:'단필라' },
+  'l4kQd9eWclE':{ title:'How to Do a Leg Raise | Ab Workout', author:'Howcast' },
+  '3ZQpj0uyj4k':{ title:'Hollow Body Hold Tutorial (할로우바디 강좌)', author:'Dan Jeong' },
+  'F-pgCcRHwlU':{ title:'The Dumbbell Suitcase Carry', author:'CrossFit' },
+  'HrO5ye3hD6c':{ title:'[라운드숄더 스트레칭] 말리고 굽은 어깨, 라운드숄더', author:'건양대학교병원' }
+};
+
 /* ============================================================
    2. 저장 · 설정
    ============================================================ */
@@ -1014,7 +1073,7 @@ function lsDel(k){ try{ if(LS) LS.removeItem(k); }catch(e){} }
 
 var SET = {
   th:{}, rest:{}, sets:{}, reps:{}, sec:{}, alt:{},
-  prog: 0, vis:0.55, frames:4, sound:true, day:null, cd:3
+  prog: 0, vis:0.55, frames:4, sound:true, day:null, cd:3, demoMode:'svg'
 };
 
 /* 게이트 기본값 */
@@ -1092,7 +1151,7 @@ function effective(it){
     sets:it.sets||1, perSide:!!it.perSide, reps:it.reps||0, repsMax:it.repsMax||it.reps||0,
     sec:it.sec||0, secMax:it.secMax||it.sec||0, rest:it.rest||0, gate:it.gate, demo:it.demo,
     tip:it.tip||'', how:it.how||'', cues:it.cues||null, cam:it.cam||'', camHow:it.camHow||'', camNote:it.camNote||'', note:it.note||'',
-    base:null
+    yt:it.yt||'', base:null
   };
   var ai = (SET.alt[it.id]|0) || 0;   // 0 = 기본 동작, 1..n = 대체 동작
   if(it.alt && ai>=1 && it.alt[ai-1]){
@@ -1412,10 +1471,10 @@ function showScreen(name){
   elDone.classList.toggle('on', name==='done');
   try{ window.scrollTo(0,0); }catch(e){}
   renderStartButton();
-  if(name!=='train') stopDemo();
+  if(name!=='train'){ stopDemo(); stopYt(); }
   if(name==='done') renderDone();
   if(name==='home'){ stopCamera(); }
-  if(name==='train') startDemo();
+  if(name==='train'){ if(S.demoMode==='yt') syncYt(true); else startDemo(); }
 }
 
 function renderStartButton(){
@@ -1524,7 +1583,8 @@ function renderTrain(){
   $('#camDir').textContent = e.cam || '';
   $('#camHow').textContent = e.camHow || '';
   $('#camNote').textContent = e.camNote || '';
-  $('#demoTip').textContent = e.tip || '';
+  syncDemoFoot();
+  syncYt(false);
 
   var total = e.kind==='timed' ? 1 : S.plan.length;
   var setNo = S.plan[S.setIdx] ? S.plan[S.setIdx].n : 1;
@@ -2098,6 +2158,7 @@ function demoProgress(t){
 
 function startDemo(){
   if(demoRaf) return;
+  if(S.demoMode==='yt') return;
   demoLast = nowMs();
   var step = function(){
     demoRaf = window.requestAnimationFrame(step);
@@ -2114,6 +2175,89 @@ function startDemo(){
 }
 function stopDemo(){
   if(demoRaf){ window.cancelAnimationFrame(demoRaf); demoRaf=0; }
+}
+
+/* ============================================================
+   9b. 유튜브 시범 영상 연결
+   ============================================================ */
+function ytWatchUrl(id){ return 'https://www.youtube.com/watch?v=' + id; }
+function ytEmbedUrl(id){ return 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1'; }
+function ytMetaById(id){ return YT[id] || null; }
+
+var ytLoaded = '', ytTimer = 0, ytFrameOk = false;
+
+function showYtFallback(on){
+  var el = $('#ytFallback');
+  if(el) el.hidden = !on;
+}
+
+function syncYt(force){
+  var e = eff(), id = e.yt || '';
+  var link = $('#ytOpen'), alt = $('#ytFallbackOpen');
+  if(link){
+    if(id){
+      link.hidden = false;
+      link.href = ytWatchUrl(id);
+      var m = ytMetaById(id);
+      link.title = (m ? m.title + ' · ' + m.author + ' · ' : '') + '유튜브 새 창에서 열기';
+      link.setAttribute('aria-label', e.name + ' 유튜브 시범 영상 열기');
+      if(alt) alt.href = ytWatchUrl(id);
+    }else{
+      link.hidden = true;
+    }
+  }
+  if(S.demoMode!=='yt' || !id) return;
+  var frame = $('#ytFrame');
+  if(!frame) return;
+  if(!force && ytLoaded===id) return;
+  ytLoaded = id;
+  ytFrameOk = false;
+  showYtFallback(false);
+  frame.src = ytEmbedUrl(id);
+  clearTimeout(ytTimer);
+  ytTimer = setTimeout(function(){
+    if(S.demoMode==='yt' && ytLoaded===id && !ytFrameOk) showYtFallback(true);
+  }, 2600);
+}
+
+function stopYt(){
+  var frame = $('#ytFrame');
+  clearTimeout(ytTimer);
+  ytTimer = 0;
+  ytFrameOk = false;
+  showYtFallback(false);
+  if(frame && ytLoaded){ try{ frame.src = 'about:blank'; }catch(err){} }
+  ytLoaded = '';
+}
+
+function syncDemoFoot(){
+  var e = eff();
+  var tip = $('#demoTip'), chip = $('#demoPhase');
+  if(!tip) return;
+  if(chip) chip.hidden = (S.demoMode==='yt');
+  if(S.demoMode==='yt'){
+    var m = ytMetaById(e.yt);
+    tip.textContent = m ? ('유튜브 · ' + m.title + ' · ' + m.author) : '유튜브 시범 영상';
+  }else{
+    tip.textContent = e.tip || '';
+  }
+}
+
+function setDemoMode(mode){
+  S.demoMode = (mode==='yt') ? 'yt' : 'svg';
+  var on = S.demoMode==='yt';
+  $('#stageBody').classList.toggle('yt-on', on);
+  $$('#demoTabs button[data-demo]').forEach(function(b){
+    var sel = b.getAttribute('data-demo')===S.demoMode;
+    b.classList.toggle('on', sel);
+    b.setAttribute('aria-pressed', sel?'true':'false');
+  });
+  var host = $('#demoSvg'), box = $('#demoYt');
+  if(host) host.hidden = on;
+  if(box) box.hidden = !on;
+  if(on){ stopDemo(); syncYt(true); }
+  else { stopYt(); startDemo(); }
+  syncDemoFoot();
 }
 
 /* ============================================================
@@ -2614,6 +2758,16 @@ function bind(){
     setView(b.getAttribute('data-view'));
     if(S.view!=='demo' && !camState.on && !camState.loading) enableCamera();
   });
+  $('#demoTabs').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-demo]'); if(!b) return;
+    setDemoMode(b.getAttribute('data-demo'));
+  });
+  var ytFrameEl = $('#ytFrame');
+  if(ytFrameEl) ytFrameEl.addEventListener('load', function(){
+    if(!ytLoaded) return;
+    ytFrameOk = true;
+    showYtFallback(false);
+  });
 
   $('#btnSound').addEventListener('click', function(){ SET.sound=!SET.sound; lsSet('wc2.sound', SET.sound?'1':'0'); syncSound(); });
   $('#btnSettings').addEventListener('click', openDrawer);
@@ -2816,9 +2970,11 @@ setView('split');
 renderStartButton();
 
 window.WorkoutCoach = {
-  ROUTINES: ROUTINES, S: S, SET: SET,
+  ROUTINES: ROUTINES, S: S, SET: SET, YT: YT,
   effective: effective,
   gateDefaults: GATE_DEFAULTS,
+  ytWatchUrl: ytWatchUrl,
+  ytEmbedUrl: ytEmbedUrl,
   api: {
     startRoutine: startRoutine,
     startProgram: function(i){ startRoutine(S.day, i); },
@@ -2831,6 +2987,7 @@ window.WorkoutCoach = {
     afterRest: afterRest,
     showScreen: showScreen,
     setView: setView,
+    setDemoMode: setDemoMode,
     enableCamera: enableCamera,
     stopCamera: stopCamera,
     openDrawer: openDrawer,
