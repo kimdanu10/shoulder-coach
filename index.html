@@ -2181,7 +2181,7 @@ function stopDemo(){
    9b. 유튜브 시범 영상 연결
    ============================================================ */
 function ytWatchUrl(id){ return 'https://www.youtube.com/watch?v=' + id; }
-function ytEmbedUrl(id){ return 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1'; }
+function ytEmbedUrl(id){ return 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&enablejsapi=1'; }
 function ytMetaById(id){ return YT[id] || null; }
 
 var ytLoaded = '', ytTimer = 0, ytFrameOk = false;
@@ -2217,7 +2217,19 @@ function syncYt(force){
   clearTimeout(ytTimer);
   ytTimer = setTimeout(function(){
     if(S.demoMode==='yt' && ytLoaded===id && !ytFrameOk) showYtFallback(true);
-  }, 2600);
+  }, 2800);
+}
+
+/* 재생기가 실제로 준비됐는지는 유튜브 플레이어가 보내는 onReady로 확인한다.
+   (네트워크가 막힌 화면에서는 iframe load가 에러 페이지로도 발생해 구분이 안 됨) */
+function onYtMessage(ev){
+  var from = String(ev && ev.origin || '');
+  if(from.indexOf('youtube.com') < 0 && from.indexOf('youtube-nocookie.com') < 0) return;
+  var data = ev && ev.data;
+  if(typeof data === 'string' && data.indexOf('onReady') >= 0){
+    ytFrameOk = true;
+    showYtFallback(false);
+  }
 }
 
 function stopYt(){
@@ -2762,12 +2774,7 @@ function bind(){
     var b = ev.target.closest('button[data-demo]'); if(!b) return;
     setDemoMode(b.getAttribute('data-demo'));
   });
-  var ytFrameEl = $('#ytFrame');
-  if(ytFrameEl) ytFrameEl.addEventListener('load', function(){
-    if(!ytLoaded) return;
-    ytFrameOk = true;
-    showYtFallback(false);
-  });
+  window.addEventListener('message', onYtMessage);
 
   $('#btnSound').addEventListener('click', function(){ SET.sound=!SET.sound; lsSet('wc2.sound', SET.sound?'1':'0'); syncSound(); });
   $('#btnSettings').addEventListener('click', openDrawer);
