@@ -2439,6 +2439,24 @@ function renderDrawer(){
     return '<button data-th="'+i+'" class="'+(i===thExIndex?'on':'')+'">'+esc(it.short||it.name)+'</button>';
   }).join('');
 
+  if(!list.length){
+    $('#thTabs').innerHTML = '';
+    $('#restList').innerHTML = '';
+    $('#altBox').hidden = true; $('#altBox').innerHTML = '';
+    $('#thMeter').style.display = 'none';
+    $('#thDown').closest('.field').style.display = 'none';
+    $('#thUp').closest('.field').style.display = 'none';
+    $('#btnThReset').style.display = 'none';
+    var rn = $('#thNote');
+    rn.hidden = false;
+    rn.textContent = '이 날은 시간 안내만 있어요. 세트·휴식·각도 설정이 필요 없습니다.';
+    $('#swSound').classList.toggle('on', SET.sound);
+    $('#rngFrames').value = SET.frames;
+    $('#framesVal').innerHTML = SET.frames+'<small>프레임</small>';
+    $('#rngVis').value = SET.vis;
+    $('#visVal').textContent = SET.vis.toFixed(2);
+    return;
+  }
   var it = list[thExIndex] || r.items[1];
   var e = effective(it);
   var th = SET.th[it.id];
@@ -2452,9 +2470,11 @@ function renderDrawer(){
   var note = $('#thNote');
   note.hidden = hasTh;
   if(!hasTh){
-    note.textContent = e.kind==='hold'
-      ? '이 동작은 각도 대신 자세 정렬로 판정해요. 엉덩이 처짐·무릎 닿음이 보이면 타이머가 멈춥니다. 목표 시간은 아래에서 조절해요.'
-      : '이 동작은 카메라 판정 없이 수동으로 세요. 세트·휴식은 아래에서 조절해요.';
+    note.textContent = e.kind==='timed'
+      ? '이 구간은 시간 안내로 진행돼요. 카메라 판정 없이 타이머가 끝나면 다음으로 넘어갑니다.'
+      : (e.kind==='hold'
+        ? '이 동작은 각도 대신 자세 정렬로 판정해요. 엉덩이 처짐·무릎 닿음이 보이면 타이머가 멈춥니다. 목표 시간은 아래에서 조절해요.'
+        : '이 동작은 카메라 판정 없이 수동으로 세요. 세트·휴식은 아래에서 조절해요.');
   }
   if(hasTh){
     var g = gateDefaultsFor(it);
